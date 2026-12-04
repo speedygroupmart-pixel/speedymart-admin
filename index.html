@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://ubfeozcqtghaevecasyh.supabase.co https://tile.openstreetmap.org; frame-src https://ubfeozcqtghaevecasyh.supabase.co; connect-src https://ubfeozcqtghaevecasyh.supabase.co wss://ubfeozcqtghaevecasyh.supabase.co http://127.0.0.1:54421; form-action 'self'; base-uri 'self'">
+<title>Speedy Mart Admin</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  body { background: var(--navy); color: #fff; }
+  /* Sign in: brand panel on the left (desktop), form card on the right. */
+  section.login { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; padding: 0; margin: 0; text-align: left; }
+  .login .brand { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 48px; background: radial-gradient(120% 80% at 0% 0%, rgba(212,175,55,.22), transparent 60%), linear-gradient(160deg, #15130d, #0b0b10 70%); border-right: 1px solid var(--navy-700); }
+  .login .brand .mark { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 18px; }
+  .login .brand .mark img { width: 44px; }
+  .login .brand h2 { font-size: 34px; line-height: 1.15; margin: 0 0 14px; max-width: 420px; }
+  .login .brand h2 span { color: var(--gold); }
+  .login .brand ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; color: #cfcbc1; font-size: 15px; }
+  .login .brand li { display: flex; gap: 10px; align-items: center; }
+  .login .brand li svg { flex: none; width: 18px; height: 18px; color: var(--gold); }
+  .login .brand .foot { color: #77737d; font-size: 13px; }
+  .login .side { display: flex; align-items: center; justify-content: center; padding: 40px 16px; }
+  .login .box { width: 100%; max-width: 380px; }
+  .login .box .logo-sm { display: none; width: 72px; margin: 0 auto 14px; }
+  .login h1 { margin: 0; font-size: 26px; }
+  .login .sub { color: #a9a9b3; font-size: 14px; margin: 6px 0 24px; }
+  .login .card { background: var(--navy-800); border: 1px solid var(--navy-700); border-radius: 18px; padding: 26px; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  .login .card:hover { transform: none; }
+  .login label { color: #cfcbc1; font-size: 13px; font-weight: 600; display: block; margin: 14px 0 6px; }
+  .login label:first-of-type { margin-top: 0; }
+  .field { position: relative; }
+  .field > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: #77737d; pointer-events: none; z-index: 1; }
+  .field input { padding-left: 42px; }
+  input.invalid, input.invalid:focus { outline: 2px solid #ff8a80 !important; border-color: #ff8a80 !important; box-shadow: 0 0 0 3px rgba(255,138,128,.18) !important; }
+  .login .secure { display: flex; align-items: center; justify-content: center; gap: 6px; color: #77737d; font-size: 12px; margin-top: 18px; }
+  .login .secure svg { width: 14px; height: 14px; }
+  @media (max-width: 860px) {
+    section.login { grid-template-columns: 1fr; }
+    .login .brand { display: none; }
+    .login .box .logo-sm { display: block; }
+    .login .box { text-align: left; }
+  }
+  /* Toasts: bottom centre, replace browser popups and alert(). */
+  #toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; display: grid; gap: 8px; width: min(440px, calc(100% - 32px)); pointer-events: none; }
+  .toast { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #1d1c22; border: 1px solid var(--navy-700); color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: toastIn .18s ease-out; pointer-events: auto; }
+  .toast svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+  .toast.err { border-color: rgba(255,138,128,.45); } .toast.err svg { color: #ff8a80; }
+  .toast.ok svg { color: #7fd69a; } .toast.info svg { color: var(--gold); }
+  .toast.out { opacity: 0; transform: translateY(6px); transition: all .2s; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } }
+  .hidden { display: none !important; }
+  button.hist { margin-left: auto; }
+  #riderHistory button.hist { margin-left: 0; }
+  main { padding: 24px 0 48px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--navy-800); border: 1px solid var(--navy-700); border-radius: 14px; padding: 16px; transition: border-color .2s; }
+  .kpi:hover { border-color: var(--gold-700); }
+  .kpi .l { color: #a9a9b3; font-size: 13px; }
+  .kpi .v { font-size: 26px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+  .panel { background: var(--navy-800); border: 1px solid var(--navy-700); border-radius: 14px; padding: 18px; margin-bottom: 20px; overflow-x: auto; }
+  .panel h2 { font-size: 18px; margin: 0 0 12px; }
+  .panel .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--navy-700); white-space: nowrap; }
+  th { color: #a9a9b3; font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  tbody tr { transition: background .15s; } tbody tr:hover { background: var(--navy-700); }
+  td.wrap-text { white-space: normal; min-width: 240px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; background: var(--navy-700); color: var(--gold-400); }
+  .small { color: #a9a9b3; font-size: 13px; }
+  .panel select, .panel input { width: auto; padding: 7px 10px; background: var(--navy); color: #fff; border-color: var(--navy-700); }
+  .tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 12px; margin-bottom: 8px; background: var(--navy); scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; background: var(--navy-800); color: #cfcbc1; border: 1px solid var(--navy-700); border-radius: 99px; padding: 8px 16px; font: 600 14px var(--font); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+  .tabs button:hover { border-color: var(--gold-700); color: #fff; }
+  .tabs button[aria-selected="true"] { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  .badge { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: #c23b3b; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+  [data-tab].off { display: none !important; }
+  .pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 12px; font-size: 13px; color: #a9a9b3; }
+  .pager:empty { display: none; }
+  .pager button { background: var(--navy); color: #fff; border: 1px solid var(--navy-700); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--font); cursor: pointer; }
+  .pager button:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+  .pager button:disabled { opacity: .4; cursor: default; }
+  .range { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .range label { margin: 0; }
+  .netbar { background: #c23b3b; color: #fff; text-align: center; padding: 10px 16px; font-size: 14px; font-weight: 600; }
+  .sev { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .sev.error { background: #c23b3b; color: #fff; } .sev.warning { background: #b8871f; color: #14161f; } .sev.info { background: var(--navy-700); color: #cfcbc1; }
+  .kpi.bad .v { color: #ff8a80; } .kpi.ok .v { color: #7fd69a; }
+  .meter { height: 10px; border-radius: 99px; background: var(--navy-700); overflow: hidden; margin: 6px 0 4px; }
+  .meter > div { height: 100%; background: var(--gold); }
+  .meter.bad > div { background: #ff8a80; }
+  .imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .img { background: var(--navy-900, #0e0e14); border: 1px solid var(--navy-700); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .img img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #222; }
+  .img .meta { padding: 8px 10px; font-size: 12px; color: #a9a9b3; flex: 1; }
+  .img .meta b { color: #fff; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .img .meta .unused { color: var(--gold-400); }
+  .img button { border: 0; border-top: 1px solid var(--navy-700); background: none; color: #ff8a80; padding: 8px; cursor: pointer; font: inherit; font-size: 13px; }
+  .img button:hover { background: rgba(255,138,128,.08); }
+  .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -3px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--navy, #0b0b10); color: #fff; font-size: 15px; }
+  #loading .spin { width: 34px; height: 34px; border-width: 3px; margin: 0; color: var(--gold); }
+  #loading.hidden { display: none; }
+  .pill.owner { background: var(--gold); color: var(--navy); font-weight: 700; margin-left: 6px; }
+  .pill.pending { background: rgba(212,175,55,.15); color: var(--gold); }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--navy); border: 1px solid var(--navy-700); }
+  .seg button { border: 0; background: none; color: #cfcbc1; font: 600 13px var(--font); padding: 7px 14px; border-radius: 99px; cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+  .seg button:hover { color: #fff; }
+  .seg button[aria-pressed="true"] { background: var(--gold); color: var(--navy); }
+  .rider { border: 1px solid var(--navy-700); border-radius: 14px; padding: 14px 16px; margin-top: 12px; }
+  .rider .top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+  .rider .top b { font-size: 16px; }
+  .rider .facts { color: #a9a9b3; font-size: 13px; margin: 4px 0 6px; }
+  .doc { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--navy-700); }
+  .doc .thumb { width: 64px; height: 64px; border-radius: 10px; background: var(--navy); object-fit: cover; display: grid; place-items: center; color: #77737d; font-size: 11px; text-align: center; overflow: hidden; }
+  .doc .name { font-weight: 600; }
+  .doc .note { color: #ff8a80; font-size: 12px; margin-top: 2px; }
+  .doc .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .doc .acts button { border: 1px solid var(--navy-700); background: none; color: #fff; font: 600 13px var(--font); padding: 7px 12px; border-radius: 10px; cursor: pointer; }
+  .doc .acts button.ok { background: #1f3b2a; border-color: #2f5c40; color: #7fd69a; }
+  .doc .acts button.no { color: #ff8a80; }
+  .doc .acts button:disabled { opacity: .5; cursor: default; }
+  .doc .reject { grid-column: 1 / -1; display: flex; gap: 8px; }
+  .doc .reject input { flex: 1; }
+  .pill.verified { background: #1f3b2a; color: #7fd69a; }
+  .pill.rejected { background: #3b1f1f; color: #ff8a80; }
+  @media (max-width: 640px) { .doc { grid-template-columns: 56px 1fr; } .doc .acts { grid-column: 1 / -1; justify-content: flex-start; } }
+  .linkbtn { background: none; border: 0; color: var(--gold); cursor: pointer; font: inherit; padding: 0; }
+  .me { color: #a9a9b3; font-size: 13px; }
+  .pw { position: relative; }
+  .pw input { padding-right: 44px; }
+  .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: none; border: 0; padding: 6px; cursor: pointer; color: #6b6b74; display: grid; place-items: center; border-radius: 8px; transition: color .15s; }
+  .eye:hover, .eye[aria-pressed="true"] { color: var(--gold-700); }
+  .eye svg { width: 20px; height: 20px; }
+  .or { display: flex; align-items: center; gap: 10px; color: #a9a9b3; font-size: 13px; margin: 16px 0 12px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--navy-700); }
+  .google { width: 100%; background: #fff; color: #1f1f1f; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .google svg { width: 18px; height: 18px; }
+  .google:hover { background: #f1f1f1; }
+
+  /* Tablet */
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  /* Phone: header wraps, tables become stacked cards, controls go full width. */
+  @media (max-width: 640px) {
+    .login { margin: 6vh auto; }
+    .topbar .wrap { height: auto; padding-block: 10px; flex-wrap: wrap; }
+    .topbar .wrap > div { width: 100%; justify-content: flex-end; }
+    .me { display: none; }
+    .tag { display: none; }
+    main { padding-top: 16px; }
+    .kpi { padding: 12px; }
+    .kpi .v { font-size: 20px; }
+    .panel { padding: 14px; overflow-x: visible; }
+    .panel .head > div, .panel .head > form, .panel .head > select { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+    .panel .head input, .panel .head select { flex: 1 1 140px; width: 100%; }
+    table, thead, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tbody tr { border: 1px solid var(--navy-700); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+    td { border: 0; padding: 5px 0; white-space: normal; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+    td::before { content: attr(data-label); color: #a9a9b3; font-size: 12px; text-transform: uppercase; text-align: left; flex: none; }
+    td.wrap-text { min-width: 0; display: block; text-align: left; }
+    td.wrap-text::before { display: block; margin-bottom: 4px; }
+    td[colspan] { justify-content: center; }
+    td[colspan]::before { content: none; }
+  }
+</style>
+</head>
+<body>
+
+<section id="authView" class="login">
+  <aside class="brand" aria-hidden="true">
+    <div class="mark"><img src="assets/logo.svg" alt="">Speedy Mart</div>
+    <div>
+      <h2>Run your store from <span>one place.</span></h2>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Sales, orders and daily stats at a glance</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>System health and issues checked every hour</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Photo storage, messages and admin access</li>
+      </ul>
+    </div>
+    <div class="foot">super-admin.speedymart.in</div>
+  </aside>
+  <div class="side">
+    <div class="box">
+      <img class="logo-sm float" src="assets/logo.svg" alt="Speedy Mart">
+      <h1 id="authTitle">Admin sign in</h1>
+      <p class="sub" id="authSub">Welcome back. Sign in to manage Speedy Mart.</p>
+      <div class="card">
+        <form id="signInForm" novalidate>
+          <label for="email">Email</label>
+          <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+          <label for="password">Password</label>
+          <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+          <button class="btn btn-gold" id="signInBtn" style="width:100%;margin-top:20px">Sign in</button>
+          <button type="button" class="linkbtn" id="forgotLink" style="margin-top:14px">Forgot password?</button>
+          <div id="googleBox" class="hidden">
+        <div class="or"><span>or</span></div>
+        <button type="button" class="btn google" id="googleBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+          Continue with Google
+        </button>
+      </div>
+        </form>
+        <form id="forgotForm" class="hidden" novalidate>
+          <p class="small" style="margin-top:0">Enter your admin email. We will send a link to set a new password.</p>
+          <label for="forgotEmail">Email</label>
+          <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><input id="forgotEmail" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+          <button class="btn btn-gold" style="width:100%;margin-top:20px">Send reset link</button>
+          <button type="button" class="linkbtn backLink" style="margin-top:14px">Back to sign in</button>
+        </form>
+        <form id="newPassForm" class="hidden" novalidate>
+          <p class="small" style="margin-top:0">Choose a password of at least 10 characters with letters and numbers.</p>
+          <label for="newPass">New password</label>
+          <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input id="newPass" type="password" autocomplete="new-password" minlength="10" required></div>
+          <label for="newPass2">Confirm password</label>
+          <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input id="newPass2" type="password" autocomplete="new-password" minlength="10" required></div>
+          <button class="btn btn-gold" style="width:100%;margin-top:20px">Save password</button>
+        </form>
+        <div class="msg" id="authMsg" role="status"></div>
+      </div>
+      <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Only invited admins can sign in</div>
+    </div>
+  </div>
+</section>
+<div id="toasts" aria-live="polite"></div>
+
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div class="wrap">
+      <span class="brand"><img class="logo" src="assets/logo.svg" alt=""><span class="word"><b>SPEEDY</b><span>MART</span></span><span class="tag">ADMIN</span></span>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="me" id="meEmail"></span>
+        <button class="btn btn-ghost" id="refreshBtn" style="padding:8px 14px">Refresh</button>
+        <button class="btn btn-gold" id="logoutBtn" style="padding:8px 14px">Log out</button>
+      </div>
+    </div>
+  </header>
+  <div id="loading" class="hidden" role="status" aria-live="polite"><span class="spin"></span><span id="loadingText">Loading...</span></div>
+  <div id="netBar" class="netbar hidden" role="alert"></div>
+  <main class="wrap">
+    <nav class="tabs" id="tabs" role="tablist">
+      <button role="tab" data-go="overview">Overview</button>
+      <button role="tab" data-go="orders">Orders</button>
+      <button role="tab" data-go="daily">Daily stats</button>
+      <button role="tab" data-go="messages">Messages <span class="badge hidden" id="msgBadge"></span></button>
+      <button role="tab" data-go="riders">Riders <span class="badge hidden" id="kycBadge"></span></button>
+      <button role="tab" data-go="storage">Storage</button>
+      <button role="tab" data-go="admins">Admins</button>
+    </nav>
+    <div class="kpis fade" id="kpis" data-tab="overview"></div>
+
+    <div class="panel" data-tab="overview">
+      <div class="head">
+        <h2>System health <span class="small" id="healthTime"></span></h2>
+        <label class="small" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="showResolved" style="width:auto"> Show resolved</label>
+      </div>
+      <div class="kpis" id="healthKpis" style="margin:12px 0"></div>
+      <h2 style="font-size:15px">Issues <span class="small">(checked every hour)</span></h2>
+      <table><thead><tr><th>Severity</th><th>Area</th><th>Issue</th><th>Times</th><th>Last seen</th><th></th></tr></thead><tbody id="issues"></tbody></table><div class="pager" id="issuesPager"></div>
+    </div>
+
+    <div class="panel" data-tab="overview">
+      <div class="head">
+        <h2>Sales report</h2>
+        <div class="range"><label class="small" for="fromDate">From</label><input type="date" id="fromDate"> <label class="small" for="toDate">To</label><input type="date" id="toDate"> <button class="btn btn-gold" id="reportBtn" style="padding:7px 14px">Apply</button></div>
+      </div>
+      <div class="msg err" id="reportMsg" role="status"></div>
+      <div class="kpis" id="reportKpis" style="margin:12px 0 4px"></div>
+      <p class="small" id="fixedSales" style="margin:0 0 8px"></p>
+      <h2 style="font-size:15px;margin-top:12px">Top products</h2>
+      <table><thead><tr><th>Product</th><th>Qty sold</th></tr></thead><tbody id="topProducts"></tbody></table>
+    </div>
+
+    <div class="panel" data-tab="orders">
+      <div class="head">
+        <h2>Recent orders <span class="small" id="orderCount"></span></h2>
+        <select id="statusFilter">
+          <option value="">All statuses</option>
+          <option>Order Placed</option><option>Delivered</option><option>Cancelled</option><option>Rejected</option><option>Returned</option>
+        </select>
+      </div>
+      <table><thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody id="orders"></tbody></table><div class="pager" id="ordersPager"></div>
+    </div>
+
+    <div class="panel" data-tab="daily">
+      <h2>Daily stats <span class="small">(saved every 24 hours, just after midnight IST)</span></h2>
+      <table><thead><tr><th>Day</th><th>Orders</th><th>Delivered</th><th>Cancelled</th><th>Sales</th><th>New customers</th><th>OTP sent</th><th>OTP failed</th></tr></thead><tbody id="daily"></tbody></table><div class="pager" id="dailyPager"></div>
+    </div>
+
+    <div class="panel" data-tab="messages">
+      <div class="head">
+        <h2>Support inbox</h2>
+        <a class="btn btn-gold" href="https://email.secureserver.net" target="_blank" rel="noopener" style="padding:8px 14px">Open support@speedymart.in</a>
+      </div>
+      <p class="small" style="margin:8px 0 0">Emails sent to support@speedymart.in open in GoDaddy webmail in a new tab. Sign in with the mailbox password.</p>
+    </div>
+
+    <div class="panel" data-tab="messages">
+      <h2>Contact messages <span class="small">(from the website form)</span></h2>
+      <table><thead><tr><th>Received</th><th>From</th><th>Reply to</th><th>Message</th><th>Status</th></tr></thead><tbody id="messages"></tbody></table><div class="pager" id="messagesPager"></div>
+    </div>
+
+    <div class="panel" data-tab="riders" id="kycPanel">
+      <div class="head">
+        <h2>Rider KYC <span class="small" id="kycCount"></span></h2>
+        <div class="seg" id="kycFilter" role="group" aria-label="Show riders">
+          <button type="button" data-f="pending" aria-pressed="true">Needs review</button>
+          <button type="button" data-f="" aria-pressed="false">All riders</button>
+        </div>
+      </div>
+      <p class="small" style="margin:8px 0 0">Check each document against the rider's details, then approve it, or reject it with a reason the rider will see. Riders are added from the admin app.</p>
+      <div id="kyc"></div>
+    </div>
+
+    <div class="panel hidden" data-tab="riders" id="riderHistory">
+      <div class="head">
+        <div>
+          <button type="button" id="rhBack" class="btn hist">&larr; All riders</button>
+          <h2 style="margin-top:10px"><span id="rhName"></span> <span class="small" id="rhCount"></span></h2>
+          <div class="small" id="rhFacts"></div>
+        </div>
+        <div class="seg" id="rhFilter" role="group" aria-label="Show orders">
+          <button type="button" data-f="" aria-pressed="true">All</button>
+          <button type="button" data-f="done" aria-pressed="false">Delivered</button>
+          <button type="button" data-f="failed" aria-pressed="false">Failed / cancelled</button>
+          <button type="button" data-f="active" aria-pressed="false">In progress</button>
+        </div>
+      </div>
+      <div class="kpis" id="rhKpis" style="margin-top:14px"></div>
+      <p class="small">Times run from when the order was assigned to the rider. Routes are saved while the order is out for delivery and kept for 30 days.</p>
+      <div style="overflow-x:auto">
+      <table><thead><tr><th>Order</th><th>Area</th><th>Status</th><th>Assigned</th><th>Finished</th><th>Took</th><th>Distance</th><th>Payment</th></tr></thead><tbody id="rhRows"></tbody></table>
+      </div>
+    </div>
+
+    <div class="panel" data-tab="storage">
+      <h2>Storage used</h2>
+      <div class="meter" id="storageMeter"><div style="width:0"></div></div>
+      <p class="small" id="storageSummary" style="margin:0"></p>
+      <div class="kpis" id="storageKpis" style="margin:12px 0 0"></div>
+    </div>
+
+    <div class="panel" data-tab="storage">
+      <div class="head">
+        <h2>Product and category photos <span class="small" id="imgCount"></span></h2>
+        <div class="seg" id="imgFilter" role="group" aria-label="Show photos">
+          <button type="button" data-f="" aria-pressed="true">All</button>
+          <button type="button" data-f="unused" aria-pressed="false">Not in use</button>
+          <button type="button" data-f="used" aria-pressed="false">In use</button>
+        </div>
+      </div>
+      <p class="small" style="margin:8px 0 0">Photos marked "Not in use" are not shown anywhere in the app. They are deleted automatically 30 days after they stop being used, unless someone picks them again with "Use a store photo". You can also delete them now. Deleting a photo that is in use removes it from those products, which then show their icon instead. Photos are compressed automatically when uploaded from the app.</p>
+      <div class="imgs" id="images"></div>
+      <div class="pager" id="imagesPager"></div>
+    </div>
+
+    <div class="panel" data-tab="admins">
+      <div class="head">
+        <h2>Admins</h2>
+        <form id="inviteForm" novalidate style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="inviteEmail" type="email" placeholder="new.admin@example.com" required>
+          <button class="btn btn-gold" style="padding:7px 14px">Invite admin</button>
+        </form>
+      </div>
+      <div class="msg" id="inviteMsg" role="status"></div>
+      <table><thead><tr><th>Email</th><th>Added</th><th>Last sign in</th><th>Status</th><th></th></tr></thead><tbody id="admins"></tbody></table><div class="pager" id="adminsPager"></div>
+    </div>
+
+    <div class="panel" data-tab="admins">
+      <h2>Invoice details</h2>
+      <p class="small" style="margin-top:0">Printed on every customer invoice. Leave GSTIN empty if not GST-registered (the invoice then says "Invoice", not "Tax Invoice").</p>
+      <form id="invoiceForm" novalidate class="inv-form">
+        <label>Brand name<input name="companyName" maxlength="60" required></label>
+        <label>Registered business name<input name="legalName" maxlength="100" required></label>
+        <label class="wide">Business address<textarea name="address" rows="2" maxlength="300"></textarea></label>
+        <label>GSTIN<input name="gstin" maxlength="15" placeholder="29ABCDE1234F1Z5" style="text-transform:uppercase"></label>
+        <label>FSSAI licence no.<input name="fssai" maxlength="14" inputmode="numeric"></label>
+        <label>Support phone<input name="phone" maxlength="14" inputmode="tel"></label>
+        <label>Support email<input name="email" type="email" maxlength="100"></label>
+        <label class="wide">Footer line<input name="footer" maxlength="300" placeholder="Thank you for shopping with Speedy Mart!"></label>
+        <label class="wide check"><input type="checkbox" name="pricesIncludeGst"> Prices include GST (prints "Prices are inclusive of all taxes")</label>
+        <div class="wide"><button class="btn btn-gold" style="padding:8px 16px">Save invoice details</button> <span class="small" id="invoiceMsg" role="status"></span></div>
+      </form>
+    </div>
+
+    <div class="panel" data-tab="admins">
+      <h2>Website cookies</h2>
+      <p class="small" style="margin-top:0">The website sets no tracking cookies. These are anonymous counts of visitors who answered the cookie notice.</p>
+      <div class="kpis" id="cookieKpis" style="margin-bottom:0"></div>
+    </div>
+
+    <div class="panel" data-tab="admins">
+      <h2>Admin activity</h2>
+      <table><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th></tr></thead><tbody id="audit"></tbody></table><div class="pager" id="auditPager"></div>
+    </div>
+
+    <p class="small" data-tab="overview">App installs are reported by Google Play Console, not this database. "Customers" counts people who signed up in the app.</p>
+  </main>
+</div>
+
+<dialog id="docViewer" aria-label="Document">
+  <div class="dv-bar"><span id="docViewerTitle"></span><span class="dv-actions"><button type="button" id="docViewerPrint" class="hidden">Print / Save PDF</button><button type="button" id="docViewerClose" aria-label="Close">Close</button></span></div>
+  <div id="docViewerBody" class="dv-body"></div>
+</dialog>
+<style>
+  #docViewer { width: min(960px, 94vw); height: min(90vh, 900px); padding: 0; border: 1px solid #333; border-radius: 12px; background: #111; color: #eee; }
+  #docViewer::backdrop { background: rgba(0,0,0,.7); }
+  #docViewer .dv-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #333; font-weight: 600; }
+  #docViewer .dv-body { height: calc(100% - 52px); display: flex; align-items: center; justify-content: center; overflow: auto; }
+  #docViewer .dv-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #docViewer .dv-body .route { width: 100%; height: 100%; display: flex; flex-direction: column; }
+  #docViewer .dv-body .route .map { flex: 1; min-height: 300px; }
+  #docViewer .dv-body .route .sum { padding: 8px 14px; font-size: 13px; color: #bbb; }
+  .inv-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .inv-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #cfcbc1; }
+  .inv-form .wide { grid-column: 1 / -1; }
+  .inv-form .check { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
+  .inv-form textarea { font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid #3a3a44; background: #15151b; color: #eee; resize: vertical; }
+  .dv-bar .dv-actions { display: flex; gap: 8px; }
+  #docViewer .dv-body iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/invoice.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

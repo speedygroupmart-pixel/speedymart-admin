@@ -1,0 +1,100 @@
+/* Speedy Mart website. Colors match the app (tailwind.config.js): navy, gold, cream. */
+:root {
+  --navy: #0b0b0b; --navy-800: #161616; --navy-700: #2a2a2a;  /* admin: black and gold */
+  --gold: #d4a537; --gold-400: #e0bb5e; --gold-700: #a9841c;
+  --cream: #fbf3e7; --cream-200: #f5e6c8;
+  --ink: #1f2024; --ink-soft: #6b6b74;
+  --success: #2e7d46; --danger: #c23b3b;
+  --card: #ffffff; --bg: var(--cream); --line: var(--cream-200);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.55; }
+a { color: var(--gold-700); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+.topbar { background: var(--navy); color: #fff; }
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; font-size: 18px; }
+.brand span { color: var(--gold); }
+.nav { display: flex; gap: 18px; }
+.nav a { color: #e6e2d8; text-decoration: none; font-size: 14px; font-weight: 500; }
+.nav a:hover { color: var(--gold); }
+
+.btn { display: inline-block; border: 0; cursor: pointer; font: 600 15px var(--font); padding: 12px 22px; border-radius: 10px; text-decoration: none; }
+.btn-gold { background: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: var(--gold-400); }
+.btn-ghost { background: transparent; color: #fff; border: 1px solid var(--navy-700); }
+.btn:disabled { opacity: .6; cursor: default; }
+
+.hero { background: var(--navy); color: #fff; padding: 56px 0 72px; }
+.hero .wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.1; margin: 0 0 16px; font-weight: 800; }
+.hero h1 em { color: var(--gold); font-style: normal; }
+.hero p { color: #cfcbc1; font-size: 18px; margin: 0 0 28px; }
+.hero img { width: 100%; max-width: 360px; justify-self: center; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+section { padding: 56px 0; }
+h2 { font-size: 28px; margin: 0 0 8px; }
+.sub { color: var(--ink-soft); margin: 0 0 28px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: 0 4px 20px rgba(20,22,31,.05); }
+.card h3 { margin: 0 0 6px; font-size: 17px; }
+.card p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+.dot { width: 36px; height: 36px; border-radius: 10px; background: var(--navy); color: var(--gold); display: grid; place-items: center; font-weight: 800; margin-bottom: 12px; }
+
+form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+input, textarea, select { width: 100%; font: 15px var(--font); padding: 11px 12px; border: 1px solid #ddd3bf; border-radius: 10px; background: #fff; color: var(--ink); }
+input:focus, textarea:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+textarea { min-height: 120px; resize: vertical; }
+.msg { margin-top: 12px; font-size: 14px; }
+.msg.ok { color: var(--success); } .msg.err { color: var(--danger); }
+
+footer { background: var(--navy); color: #a9a9b3; padding: 28px 0; font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+footer a { color: var(--gold); text-decoration: none; }
+
+@media (max-width: 760px) {
+  .hero .wrap, .grid3, form .row { grid-template-columns: 1fr; }
+  .hero img { max-width: 220px; }
+  .nav { display: none; }
+}
+
+/* Brand mark (same as the privacy policy header). */
+.brand .logo { width: 52px; height: auto; border-radius: 0; transition: transform .3s ease; }
+.brand:hover .logo { transform: translateX(3px); }
+.word { display: grid; gap: 3px; line-height: 1; }
+.word b { font-weight: 800; font-size: 18px; letter-spacing: .04em; color: #fff; }
+.word span { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 10px; letter-spacing: .32em; color: var(--gold); }
+.word span::before, .word span::after { content: ""; height: 2px; flex: 1; background: var(--gold); border-radius: 2px; }
+.tag { margin-left: 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--navy); background: var(--gold); padding: 3px 8px; border-radius: 6px; }
+
+/* Feature icons. */
+.dot svg { width: 20px; height: 20px; transition: transform .3s ease; }
+.card:hover .dot svg { transform: scale(1.15) rotate(-6deg); }
+
+/* Micro animations. */
+.card { transition: transform .25s ease, box-shadow .25s ease, opacity .6s ease; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(20,22,31,.12); }
+.btn { transition: background .2s ease, transform .15s ease; }
+.btn:active { transform: scale(.97); }
+.reveal { opacity: 0; transform: translateY(16px); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal.in:hover { transform: translateY(-4px); }
+.float { animation: float 4s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+.hero h1, .hero p, .hero .cta { animation: rise .7s ease both; }
+.hero p { animation-delay: .1s; } .hero .cta { animation-delay: .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.fade > * { animation: rise .5s ease both; }
+.fade > *:nth-child(2) { animation-delay: .05s; } .fade > *:nth-child(3) { animation-delay: .1s; } .fade > *:nth-child(4) { animation-delay: .15s; }
+.fade > *:nth-child(n+5) { animation-delay: .2s; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* Admin badge: dark text on gold (beats .brand span). */
+.brand .tag { color: var(--navy); }
